@@ -11,6 +11,9 @@ public class Impressora
     public StatusImpressora Status { get; set; } = StatusImpressora.Disponivel;
     public bool Ativa { get; set; } = true;
 
+        public ICollection<OrdemProducao> OrdensProducao { get; set; } = new List<OrdemProducao>();
+
+
     public bool EhCompativelCom(TipoMaterial tipoMaterial)
     {
         return tipoMaterial == TipoMaterial.Resina

@@ -14,4 +14,5 @@ public class Cliente
     public string Cidade { get; set; } = string.Empty;
     public string Uf { get; set; } = string.Empty;
     public DateTime DataCadastro { get; set; } = DateTime.UtcNow;
+        public ICollection<Pedido> Pedidos { get; set; } = new List<Pedido>();
 }

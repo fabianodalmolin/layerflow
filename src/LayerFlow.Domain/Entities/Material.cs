@@ -14,7 +14,9 @@ public class Material
     public decimal EstoqueGramas { get; private set; }
     public decimal EstoqueMinimoGramas { get; set; }
     public bool Ativo { get; set; } = true;
+
     public ICollection<MovimentacaoEstoque> Movimentacoes { get; set; } = new List<MovimentacaoEstoque>();
+    public ICollection<ItemPedido> ItensPedido { get; set; } = new List<ItemPedido>();
 
     public bool EstaComEstoqueBaixo() => EstoqueGramas <= EstoqueMinimoGramas;
 
