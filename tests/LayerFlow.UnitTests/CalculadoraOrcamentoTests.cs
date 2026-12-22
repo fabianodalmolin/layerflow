@@ -101,4 +101,149 @@ public class CalculadoraOrcamentoTests
         Assert.Equal(dataReferencia, orcamento.DataGeracao);
         Assert.Equal(dataReferencia.AddDays(7), orcamento.DataValidade);
     }
+
+    [Theory]
+    [InlineData(0.05, 0.01)]
+    [InlineData(0.25, 0.03)]
+    [InlineData(1.245, 0.12)]
+    [InlineData(1.255, 0.13)]
+    public void Calcular_ArredondamentoAwayFromZero_DeveArredondarCorretamente(double pesoGramas, double custoEsperado)
+    {
+        // Arrange
+        var options = Options.Create(new PrecificacaoOptions
+        {
+            PrecoKwh = 0m,
+            PotenciaMediaWatts = 0m,
+            CustoHoraMaquina = 0m,
+            ValorHoraMaoDeObra = 0m,
+            TaxaFalha = 0m,
+            MargemLucro = 0m,
+            ValidadeOrcamentoDias = 7,
+            UfOrigem = "SC"
+        });
+
+        var calculadora = new CalculadoraOrcamento(options);
+
+        var material = new Material
+        {
+            Id = 1,
+            Sku = "PLA-TESTE",
+            Nome = "PLA Teste",
+            Tipo = TipoMaterial.PLA,
+            CustoPorKg = 100.00m,
+            Ativo = true
+        };
+
+        var item = new ItemPedido
+        {
+            NomePeca = "Peca Teste",
+            Material = material,
+            MaterialId = material.Id,
+            Quantidade = 1,
+            PesoGramas = (decimal)pesoGramas,
+            TempoMinutos = 10,
+            AcabamentoMinutos = 0
+        };
+
+        var pedido = new Pedido
+        {
+            Codigo = "LF-2026-000002",
+            Itens = new List<ItemPedido> { item }
+        };
+
+        // Act
+        var orcamento = calculadora.Calcular(pedido, 0m);
+
+        // Assert
+        Assert.Equal((decimal)custoEsperado, item.CustoUnitario);
+        Assert.Equal((decimal)custoEsperado, orcamento.CustoTotal);
+    }
+
+    [Fact]
+    public void Calcular_PedidoSemItens_DeveLancarExcecao()
+    {
+        // Arrange
+        var options = Options.Create(new PrecificacaoOptions());
+        var calculadora = new CalculadoraOrcamento(options);
+        var pedido = new Pedido { Codigo = "LF-2026-000003" };
+
+        // Act & Assert
+        Assert.Throws<InvalidOperationException>(() => calculadora.Calcular(pedido, 0m));
+    }
+
+    [Fact]
+    public void Calcular_MaterialInativo_DeveLancarExcecao()
+    {
+        // Arrange
+        var options = Options.Create(new PrecificacaoOptions());
+        var calculadora = new CalculadoraOrcamento(options);
+
+        var materialInativo = new Material
+        {
+            Id = 3,
+            Sku = "ABS-INATIVO",
+            Nome = "ABS Inativo",
+            Tipo = TipoMaterial.ABS,
+            CustoPorKg = 100m,
+            Ativo = false
+        };
+
+        var pedido = new Pedido
+        {
+            Codigo = "LF-2026-000004",
+            Itens = new List<ItemPedido>
+            {
+                new ItemPedido
+                {
+                    NomePeca = "Suporte",
+                    Material = materialInativo,
+                    MaterialId = materialInativo.Id,
+                    Quantidade = 1,
+                    PesoGramas = 20m,
+                    TempoMinutos = 30
+                }
+            }
+        };
+
+        // Act & Assert
+        Assert.Throws<InvalidOperationException>(() => calculadora.Calcular(pedido, 0m));
+    }
+
+    [Fact]
+    public void Calcular_FreteNegativo_DeveLancarExcecao()
+    {
+        // Arrange
+        var options = Options.Create(new PrecificacaoOptions());
+        var calculadora = new CalculadoraOrcamento(options);
+
+        var material = new Material
+        {
+            Id = 1,
+            Sku = "PLA-PRETO",
+            Nome = "PLA Preto",
+            Tipo = TipoMaterial.PLA,
+            CustoPorKg = 120m,
+            Ativo = true
+        };
+
+        var pedido = new Pedido
+        {
+            Codigo = "LF-2026-000005",
+            Itens = new List<ItemPedido>
+            {
+                new ItemPedido
+                {
+                    NomePeca = "Suporte",
+                    Material = material,
+                    MaterialId = material.Id,
+                    Quantidade = 1,
+                    PesoGramas = 20m,
+                    TempoMinutos = 30
+                }
+            }
+        };
+
+        // Act & Assert
+        Assert.Throws<InvalidOperationException>(() => calculadora.Calcular(pedido, -10m));
+    }
 }
