@@ -12,4 +12,9 @@ public class CalculadoraOrcamento
     {
         _options = options.Value;
     }
+
+    public Orcamento Calcular(Pedido pedido, decimal valorFrete, DateTime? dataReferencia = null)
+    {
+        throw new NotImplementedException();
+    }
 }

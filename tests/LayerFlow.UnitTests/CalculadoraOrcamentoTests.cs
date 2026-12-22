@@ -74,5 +74,31 @@ public class CalculadoraOrcamentoTests
             TipoEntrega = TipoEntrega.Transportadora,
             Itens = new List<ItemPedido> { item1, item2 }
         };
+
+        var dataReferencia = new DateTime(2026, 12, 17, 12, 0, 0, DateTimeKind.Utc);
+        var valorFrete = 18.00m;
+
+        // Act
+        var orcamento = calculadora.Calcular(pedido, valorFrete, dataReferencia);
+
+        // Assert
+        Assert.Equal(32.55m, item1.CustoUnitario);
+        Assert.Equal(52.08m, item1.PrecoUnitario);
+        Assert.Equal(8.98m, item2.CustoUnitario);
+        Assert.Equal(14.37m, item2.PrecoUnitario);
+
+        Assert.Equal(37.20m, orcamento.CustoMaterial);
+        Assert.Equal(2.14m, orcamento.CustoEnergia);
+        Assert.Equal(37.50m, orcamento.CustoMaquina);
+        Assert.Equal(15.00m, orcamento.CustoMaoDeObra);
+
+        Assert.Equal(101.02m, orcamento.CustoTotal);
+        Assert.Equal(161.64m, orcamento.ValorPecas);
+        Assert.Equal(18.00m, orcamento.ValorFrete);
+        Assert.Equal(179.64m, orcamento.ValorTotal);
+
+        Assert.Equal(StatusOrcamento.Pendente, orcamento.Status);
+        Assert.Equal(dataReferencia, orcamento.DataGeracao);
+        Assert.Equal(dataReferencia.AddDays(7), orcamento.DataValidade);
     }
 }
